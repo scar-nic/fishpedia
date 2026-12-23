@@ -67,7 +67,8 @@ function renderizarPeixes(lista) {
 
   lista.forEach(peixe => {
     const card = document.createElement("div");
-    card.className = "card-peixe";
+    const status = peixe.status_iucn ? peixe.status_iucn.toUpperCase().trim() : "DD";
+    card.className = `card-peixe iucn-${status}`;
 
     card.innerHTML = `
       <img src="artes/${peixe.arquivo_arte}" alt="${peixe.nome}">
