@@ -1,25 +1,65 @@
-const peixes = [
-  {
-    id: "001",
-    nome: "Peixe-palhaço",
-    cientifico: "Amphiprion ocellaris",
-    habitat: "Água salgada",
-    tamanho_max_cm: 11,
-    status_iucn: "LC",
-    curiosidade: "Vive em simbiose com anêmonas-do-mar, que oferecem proteção contra predadores.",
-    arquivo_arte: "001_peixe_palhaco.png"
-  },
-  {
-    id: "002",
-    nome: "Neon-cardinal",
-    cientifico: "Paracheirodon axelrodi",
-    habitat: "Água doce",
-    tamanho_max_cm: 5,
-    status_iucn: "LC",
-    curiosidade: "Famoso por suas faixas azul elétrico e vermelha vibrantes em rios de águas escuras.",
-    arquivo_arte: "002_neon_cardinal.png"
+let peixes = [];
+
+// Separa cada linha do CSV respeitando vírgulas dentro de aspas
+function separarLinhaCSV(linha) {
+  const resultado = [];
+  let valorAtual = "";
+  let dentroDeAspas = false;
+
+  for (let i = 0; i < linha.length; i++) {
+    const char = linha[i];
+
+    if (char === '"') {
+      if (dentroDeAspas && linha[i + 1] === '"') {
+        valorAtual += '"';
+        i++;
+      } else {
+        dentroDeAspas = !dentroDeAspas;
+      }
+    } else if (char === "," && !dentroDeAspas) {
+      resultado.push(valorAtual.trim());
+      valorAtual = "";
+    } else {
+      valorAtual += char;
+    }
   }
-];
+
+  resultado.push(valorAtual.trim());
+  return resultado;
+}
+
+async function carregarCSV() {
+  try {
+    const resposta = await fetch("base_peixes.csv");
+    if (!resposta.ok) {
+      throw new Error("Não foi possível carregar o arquivo base_peixes.csv");
+    }
+
+    const texto = await resposta.text();
+    const linhas = texto.split(/\r?\n/).filter(linha => linha.trim() !== "");
+
+    // Ignora a primeira linha (cabeçalho da planilha) e lê os dados
+    peixes = linhas.slice(1).map(linha => {
+      const col = separarLinhaCSV(linha);
+      return {
+        id: col[0] || "",
+        nome: col[1] || "",
+        cientifico: col[2] || "",
+        habitat: col[3] || "",
+        tamanho_max_cm: col[8] || "",
+        status_iucn: col[9] || "",
+        curiosidade: col[10] || "",
+        arquivo_arte: col[12] || ""
+      };
+    }).filter(p => p.nome !== "" && p.arquivo_arte !== "");
+
+    renderizarPeixes(peixes);
+  } catch (erro) {
+    console.error(erro);
+    document.getElementById("grade-peixes").innerHTML =
+      "<p>Erro ao carregar os dados dos peixes. Verifique se base_peixes.csv está na mesma pasta do site.</p>";
+  }
+}
 
 function renderizarPeixes(lista) {
   const grade = document.getElementById("grade-peixes");
@@ -52,5 +92,5 @@ function filtrar(habitat) {
   }
 }
 
-// Mostra todos os peixes ao abrir a página
-renderizarPeixes(peixes);
+// Inicia o catálogo lendo o CSV automaticamente
+carregarCSV();
