@@ -246,9 +246,8 @@
       }
     }
 
-    function filtrarAquario(habitat) {
+function filtrarAquario(habitat) {
       const aquario = document.getElementById("aquario");
-      // Remove os peixes atuais antes de recriar
       aquario.querySelectorAll(".peixe-nadador").forEach(el => el.remove());
 
       const lista = habitat === "Todos"
@@ -256,7 +255,7 @@
         : todosPeixes.filter(p => p.habitat === habitat);
 
       const largura = aquario.clientWidth;
-      const alturaUtil = aquario.clientHeight - 50; // Desconta a areia
+      const alturaUtil = aquario.clientHeight - 50;
 
       peixesAtivos = lista.map(peixe => {
         const tamanho = calcularTamanhoPx(peixe.tamanho_max_cm);
@@ -277,56 +276,82 @@
         wrapper.appendChild(img);
         aquario.appendChild(wrapper);
 
-        // Posição e velocidade aleatórias
         const direcao = Math.random() < 0.5 ? -1 : 1; // -1 = esquerda, 1 = direita
+        const velBase = 0.4 + Math.random() * 0.55;
+
         return {
           el: wrapper,
           img: img,
           x: Math.random() * Math.max(20, largura - tamanho),
           yBase: 30 + Math.random() * Math.max(20, alturaUtil - tamanho - 30),
-          velocidade: (0.4 + Math.random() * 0.7) * direcao,
+          yAtual: 0,
+          direcao: direcao,
+          velBase: velBase,
+          velAtual: velBase,
           tamanho: tamanho,
           fase: Math.random() * Math.PI * 2,
-          amplitudeY: 8 + Math.random() * 14
+          amplitudeY: 8 + Math.random() * 14,
+          // Contadores de tempo para impulso e virada espontânea
+          proximoImpulso: Date.now() + 2500 + Math.random() * 5000,
+          proximaVirada: Date.now() + 4000 + Math.random() * 7000
         };
       });
 
       if (animacaoId) cancelAnimationFrame(animacaoId);
       animar();
-    }
+    }    
 
-    function animar() {
+function animar() {
       const aquario = document.getElementById("aquario");
       const largura = aquario.clientWidth;
-      const tempo = Date.now() / 1000;
+      const agora = Date.now();
+      const tempo = agora / 1000;
 
       peixesAtivos.forEach(p => {
-        p.x += p.velocidade;
+        // 1. Impulso aleatório (batida de cauda)
+        if (agora >= p.proximoImpulso) {
+          p.velAtual = p.velBase * (2.2 + Math.random() * 1.4); // Acelera entre 2.2x e 3.6x
+          p.proximoImpulso = agora + 3000 + Math.random() * 6000;
+        }
+
+        // Desacelera suavemente de volta para a velocidade normal
+        p.velAtual += (p.velBase - p.velAtual) * 0.03;
+
+        // 2. Virada espontânea no meio do aquário
+        if (agora >= p.proximaVirada) {
+          // Só vira se não estiver muito colado na borda
+          if (p.x > 40 && p.x + p.tamanho < largura - 40) {
+            p.direcao *= -1;
+          }
+          p.proximaVirada = agora + 4500 + Math.random() * 8000;
+        }
+
+        // Movimento horizontal
+        p.x += p.velAtual * p.direcao;
 
         // Rebate nas paredes do aquário
         if (p.x <= 0) {
           p.x = 0;
-          p.velocidade = Math.abs(p.velocidade); // Vai para a direita
+          p.direcao = 1; // Vai para a direita
         } else if (p.x + p.tamanho >= largura) {
           p.x = largura - p.tamanho;
-          p.velocidade = -Math.abs(p.velocidade); // Vai para a esquerda
+          p.direcao = -1; // Vai para a esquerda
         }
 
-        const y = p.yBase + Math.sin(tempo * 1.8 + p.fase) * p.amplitudeY;
+        // Movimento vertical suave (ondinha)
+        const novoY = p.yBase + Math.sin(tempo * 1.8 + p.fase) * p.amplitudeY;
+        const deltaY = novoY - (p.yAtual || novoY);
+        p.yAtual = novoY;
 
         p.el.style.left = `${p.x}px`;
-        p.el.style.top = `${y}px`;
+        p.el.style.top = `${novoY}px`;
 
-        // Como as artes olham para a ESQUERDA por padrão, espelhamos quando vai para a direita
-        const scaleX = p.velocidade > 0 ? -1 : 1;
-        p.img.style.transform = `scaleX(${scaleX})`;
+        // Espelhamento (arte original olha para a esquerda) + leve inclinação ao subir/descer
+        const scaleX = p.direcao > 0 ? -1 : 1;
+        const inclinacao = Math.max(-8, Math.min(8, deltaY * 18));
+        p.img.style.transform = `scaleX(${scaleX}) rotate(${inclinacao}deg)`;
       });
 
       animacaoId = requestAnimationFrame(animar);
     }
-
-    criarBolhas();
-    carregarCSV();
-  </script>
-</body>
-</html>
+    
