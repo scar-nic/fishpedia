@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aquário — Fishpedia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0b192c;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #47ffff;
+      margin-bottom: 0.3rem;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    #controles {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+
+    #controles button, #controles a {
+      background-color: #1e3a5f;
+      color: #e2e8f0;
+      border: 2px solid #38bdf8;
+      padding: 0.5rem 1rem;
+      border-radius: 0px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.15s;
+    }
+
+    #controles button:hover, #controles a:hover {
+      background-color: #0284c7;
+    }
+
+    /* Tanque do aquário em estilo pixel */
+    #aquario {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      height: 500px;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 35%, #0c4a6e 75%, #082f49 100%);
+      border: 6px solid #1e3a5f;
+      box-shadow:
+        0 0 0 4px #0b192c,
+        0 0 0 8px #38bdf8,
+        8px 8px 0 6px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    /* Areia no fundo do aquário */
+    #areia {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      background-color: #d6b888;
+      border-top: 6px solid #b59461;
+      z-index: 1;
+    }
+
+    /* Cada peixe nadando */
+    .peixe-nadador {
+      position: absolute;
+      z-index: 3;
+      cursor: pointer;
+      will-change: transform, left, top;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .peixe-nadador img {
+      image-rendering: pixelated;
+      display: block;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Etiqueta com o nome ao passar o mouse */
+    .peixe-nome {
+      position: absolute;
+      top: -26px;
+      background-color: rgba(11, 25, 44, 0.9);
+      color: #47ffff;
+      border: 1px solid #38bdf8;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .peixe-nadador:hover .peixe-nome {
+      opacity: 1;
+    }
+
+    /* Bolhas em pixel art */
+    .bolha {
+      position: absolute;
+      bottom: 30px;
+      background-color: rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      z-index: 2;
+      animation: subir linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes subir {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-220px) translateX(8px);
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-480px) translateX(-4px);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Aquário da Fishpedia</h1>
+    <p>Passe o mouse sobre um peixe para ver o nome</p>
+  </header>
+
+  <nav id="controles">
+    <a href="index.html">← Voltar ao Catálogo</a>
+    <button onclick="filtrarAquario('Todos')">Todos</button>
+    <button onclick="filtrarAquario('Água salgada')">Água salgada</button>
+    <button onclick="filtrarAquario('Água doce')">Água doce</button>
+    <button onclick="filtrarAquario('Água salobra')">Água salobra</button>
+  </nav>
+
+  <main id="aquario">
+    <div id="areia"></div>
+  </main>
+
+  <script>
+    let todosPeixes = [];
+    let peixesAtivos = [];
+    let animacaoId = null;
+
+    function separarLinhaCSV(linha) {
+      const resultado = [];
+      let valorAtual = "";
+      let dentroDeAspas = false;
+
+      for (let i = 0; i < linha.length; i++) {
+        const char = linha[i];
+        if (char === '"') {
+          if (dentroDeAspas && linha[i + 1] === '"') {
+            valorAtual += '"';
+            i++;
+          } else {
+            dentroDeAspas = !dentroDeAspas;
+          }
+        } else if (char === "," && !dentroDeAspas) {
+          resultado.push(valorAtual.trim());
+          valorAtual = "";
+        } else {
+          valorAtual += char;
+        }
+      }
+      resultado.push(valorAtual.trim());
+      return resultado;
+    }
+
+    // Fórmula com raiz quadrada + piso mínimo para manter pequenos visíveis e gigantes controlados
+    function calcularTamanhoPx(cm) {
+      const tamanhoCm = parseFloat(cm) || 10;
+      const calculado = 36 + Math.sqrt(tamanhoCm) * 20;
+      return Math.max(56, Math.min(200, Math.round(calculado)));
+    }
+
+    function criarBolhas() {
+      const aquario = document.getElementById("aquario");
+      for (let i = 0; i < 16; i++) {
+        const bolha = document.createElement("div");
+        bolha.className = "bolha";
+        const tamanho = [6, 8, 10, 12][Math.floor(Math.random() * 4)];
+        bolha.style.width = `${tamanho}px`;
+        bolha.style.height = `${tamanho}px`;
+        bolha.style.left = `${Math.random() * 95}%`;
+        bolha.style.animationDuration = `${4 + Math.random() * 5}s`;
+        bolha.style.animationDelay = `${Math.random() * 5}s`;
+        aquario.appendChild(bolha);
+      }
+    }
+
+    async function carregarCSV() {
+      try {
+        const resposta = await fetch("base_peixes.csv");
+        const texto = await resposta.text();
+        const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+
+        todosPeixes = linhas.slice(1).map(linha => {
+          const col = separarLinhaCSV(linha);
+          return {
+            nome: col[1] || "",
+            habitat: col[3] || "",
+            tamanho_max_cm: col[8] || "",
+            arquivo_arte: col[12] || ""
+          };
+        }).filter(p => p.nome !== "" && p.arquivo_arte !== "");
+
+        filtrarAquario("Todos");
+      } catch (erro) {
+        console.error(erro);
+      }
+    }
+
+    function filtrarAquario(habitat) {
+      const aquario = document.getElementById("aquario");
+      // Remove os peixes atuais antes de recriar
+      aquario.querySelectorAll(".peixe-nadador").forEach(el => el.remove());
+
+      const lista = habitat === "Todos"
+        ? todosPeixes
+        : todosPeixes.filter(p => p.habitat === habitat);
+
+      const largura = aquario.clientWidth;
+      const alturaUtil = aquario.clientHeight - 50; // Desconta a areia
+
+      peixesAtivos = lista.map(peixe => {
+        const tamanho = calcularTamanhoPx(peixe.tamanho_max_cm);
+        const wrapper = document.createElement("div");
+        wrapper.className = "peixe-nadador";
+
+        const nomeTag = document.createElement("span");
+        nomeTag.className = "peixe-nome";
+        nomeTag.textContent = `${peixe.nome} (${peixe.tamanho_max_cm} cm)`;
+
+        const img = document.createElement("img");
+        img.src = `artes/${peixe.arquivo_arte}`;
+        img.alt = peixe.nome;
+        img.style.width = `${tamanho}px`;
+        img.style.height = `${tamanho}px`;
+
+        wrapper.appendChild(nomeTag);
+        wrapper.appendChild(img);
+        aquario.appendChild(wrapper);
+
+        // Posição e velocidade aleatórias
+        const direcao = Math.random() < 0.5 ? -1 : 1; // -1 = esquerda, 1 = direita
+        return {
+          el: wrapper,
+          img: img,
+          x: Math.random() * Math.max(20, largura - tamanho),
+          yBase: 30 + Math.random() * Math.max(20, alturaUtil - tamanho - 30),
+          velocidade: (0.4 + Math.random() * 0.7) * direcao,
+          tamanho: tamanho,
+          fase: Math.random() * Math.PI * 2,
+          amplitudeY: 8 + Math.random() * 14
+        };
+      });
+
+      if (animacaoId) cancelAnimationFrame(animacaoId);
+      animar();
+    }
+
+    function animar() {
+      const aquario = document.getElementById("aquario");
+      const largura = aquario.clientWidth;
+      const tempo = Date.now() / 1000;
+
+      peixesAtivos.forEach(p => {
+        p.x += p.velocidade;
+
+        // Rebate nas paredes do aquário
+        if (p.x <= 0) {
+          p.x = 0;
+          p.velocidade = Math.abs(p.velocidade); // Vai para a direita
+        } else if (p.x + p.tamanho >= largura) {
+          p.x = largura - p.tamanho;
+          p.velocidade = -Math.abs(p.velocidade); // Vai para a esquerda
+        }
+
+        const y = p.yBase + Math.sin(tempo * 1.8 + p.fase) * p.amplitudeY;
+
+        p.el.style.left = `${p.x}px`;
+        p.el.style.top = `${y}px`;
+
+        // Como as artes olham para a ESQUERDA por padrão, espelhamos quando vai para a direita
+        const scaleX = p.velocidade > 0 ? -1 : 1;
+        p.img.style.transform = `scaleX(${scaleX})`;
+      });
+
+      animacaoId = requestAnimationFrame(animar);
+    }
+
+    criarBolhas();
+    carregarCSV();
+  </script>
+</body>
+</html>
