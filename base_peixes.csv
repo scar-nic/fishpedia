@@ -1,0 +1,16 @@
+ID,Nome_comum,Nome_científico,Habitat,Onde vive,Verificado,Família,Dieta,Tamanho_max_cm,Status_IUCN,Curiosidade,Fonte_url,Arquivo_arte,Faixa_termica,Ambiente
+001,Peixe-palhaço,Amphiprion ocellaris,Água salgada,Recifes de corais no Indo-Pacífico,Não,Pomacentridae,Onívoro,11,LC,"Vive em simbiose com anêmonas-do-mar, que o protegem de predadores com seus tentáculos urticantes.",<https://www.fishbase.se/summary/Amphiprion-ocellaris.html>,001_peixe_palhaco.png,Tropical,Recife de corais
+002,Neon-cardinal,Paracheirodon axelrodi,Água doce,Bacia do rio Negro e do rio Orinoco (América do Sul),Não,Characidae,Onívoro,5,LC,Vive em grandes cardumes e tem uma faixa azul-elétrica intensa que ajuda os peixes a se reconhecerem em águas escuras.,<https://www.fishbase.se/summary/Paracheirodon-axelrodi.html>,002_neon_cardinal.png,Tropical,Rio de águas escuras
+003,Peixe-arqueiro,Toxotes jaculatrix,Água salobra,Manguezais e estuários do Sudeste Asiático e norte da Austrália,Não,Toxotidae,Carnívoro,30,LC,Lança um jato de água pela boca para derrubar insetos pousados em galhos acima da superfície.,<https://www.fishbase.se/summary/Toxotes-jaculatrix.html>,,Tropical,Manguezal
+004,Peixe-mão-rosa,Brachiopsilus dianthus,Água salgada,Águas rasas e estuários da Tasmânia (Austrália),Não,Brachionichthyidae,Carnívoro,15,CR,"Em vez de nadar, usa suas nadadeiras peitorais parecidas com mãos para caminhar pelo fundo do mar.",<https://www.fishbase.se/summary/Brachiopsilus-dianthus.html>,,Temperada,Raso com vegetação
+005,Aruanã-asiático,Scleropages formosus,Água doce,Rios de águas lentas e pântanos do Sudeste Asiático,Não,Osteoglossidae,Carnívoro,90,EN,Os machos incubam os ovos e protegem os filhotes dentro da própria boca por várias semanas.,<https://www.fishbase.se/summary/Scleropages-formosus.html>,,Tropical,Rio com vegetação
+006,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+007,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+008,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+009,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+010,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+011,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+012,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+013,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+014,,,Água salgada,,Não,,Onívoro,,LC,,,,,
+015,,,Água salgada,,Não,,Onívoro,,LC,,,,,
